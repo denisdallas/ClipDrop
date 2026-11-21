@@ -4,7 +4,6 @@ import React, { useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { AlertCircle, ArrowDown, ClipboardPaste, Loader2, X } from 'lucide-react'
 
-import { AdSlot } from '../AdSlot'
 import { AdsterraLeaderboard } from './AdsterraLeaderboard'
 import { FeatureStrip } from './FeatureStrip'
 import { ResultDrawer } from './ResultDrawer'
@@ -282,12 +281,6 @@ function Screen({
       </main>
 
       <FeatureStrip />
-
-      {adZones && (
-        <div className="px-4 pb-14 sm:px-6">
-          <AdSlot slotName="bottom-responsive" dimensions="728x90/300x250" />
-        </div>
-      )}
 
       <SiteFooter />
     </div>
