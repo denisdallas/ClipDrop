@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { AlertCircle, ArrowDown, ClipboardPaste, Loader2, X } from 'lucide-react'
 
 import { AdSlot } from '../AdSlot'
+import { AdsterraLeaderboard } from './AdsterraLeaderboard'
 import { FeatureStrip } from './FeatureStrip'
 import { ResultDrawer } from './ResultDrawer'
 import { SiteFooter } from './SiteFooter'
@@ -23,10 +24,10 @@ import {
 } from './platforms'
 import { fetchMedia, mockFor, validateUrl, type MediaError, type MediaResult } from './api'
 
-type Props = Partial<typeof args>
+type Props = Partial<typeof args> & { adsterraPlacementKey?: string }
 
 export default function Downloader(props: Props) {
-  const { platform, state, adZones } = { ...args, ...props }
+  const { platform, state, adZones, adsterraPlacementKey } = { ...args, ...props }
   const { theme, toggleTheme } = useTheme()
 
   // Remount when the previewed state or route changes so the screen reseeds cleanly.
@@ -36,6 +37,7 @@ export default function Downloader(props: Props) {
       route={platform as Route}
       preview={state as Preview}
       adZones={adZones}
+      adsterraPlacementKey={adsterraPlacementKey}
       theme={theme}
       onToggleTheme={toggleTheme}
     />
@@ -46,12 +48,14 @@ function Screen({
   route,
   preview,
   adZones,
+  adsterraPlacementKey,
   theme,
   onToggleTheme,
 }: {
   route: Route
   preview: Preview
   adZones: boolean
+  adsterraPlacementKey?: string
   theme: Theme
   onToggleTheme: () => void
 }) {
@@ -155,7 +159,11 @@ function Screen({
       <TopBar active={route} theme={theme} onToggleTheme={onToggleTheme} />
 
       <main className="flex flex-1 flex-col items-center justify-center px-4 pt-6 pb-6 sm:px-6">
-        {adZones && <AdSlot slotName="top-leaderboard" dimensions="728x90" className="mb-12 sm:mb-14" />}
+        {adZones && adsterraPlacementKey && (
+          <AdSlot slotName="top-leaderboard" dimensions="728x90" className="mb-12 hidden sm:mb-14 min-[776px]:block">
+            <AdsterraLeaderboard placementKey={adsterraPlacementKey} />
+          </AdSlot>
+        )}
 
         <motion.div layout={!reduce} transition={{ duration: 0.26, ease }} className="flex w-full max-w-2xl flex-col items-center">
           <motion.h1
