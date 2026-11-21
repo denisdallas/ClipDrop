@@ -159,11 +159,7 @@ function Screen({
       <TopBar active={route} theme={theme} onToggleTheme={onToggleTheme} />
 
       <main className="flex flex-1 flex-col items-center justify-center px-4 pt-6 pb-6 sm:px-6">
-        {adZones && adsterraPlacementKey && (
-          <AdSlot slotName="top-leaderboard" dimensions="728x90" className="mb-12 hidden sm:mb-14 min-[776px]:block">
-            <AdsterraLeaderboard placementKey={adsterraPlacementKey} />
-          </AdSlot>
-        )}
+        {adZones && adsterraPlacementKey && <AdsterraLeaderboard placementKey={adsterraPlacementKey} />}
 
         <motion.div layout={!reduce} transition={{ duration: 0.26, ease }} className="flex w-full max-w-2xl flex-col items-center">
           <motion.h1
