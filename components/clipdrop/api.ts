@@ -6,9 +6,9 @@ import { detectPlatform, PLATFORMS, type PlatformId } from './platforms'
 
 export type MediaFormat = {
   label: string
-  quality: '1080p' | '720p' | 'audio' | 'original' | 'image'
+  quality: '1080p' | '720p' | 'audio' | 'original' | 'image' | 'file'
   url: string
-  ext: 'mp4' | 'mp3' | 'jpg'
+  ext: string
   size: string
 }
 
@@ -19,7 +19,7 @@ export type MediaResult = {
   author: string
   thumbnail: string
   platform: PlatformId
-  mediaType: 'video' | 'album'
+  mediaType: 'video' | 'image' | 'audio' | 'album'
   duration?: string
   formats: MediaFormat[]
   images?: AlbumImage[]
@@ -58,12 +58,12 @@ export function validateUrl(url: string): MediaError | PlatformId {
   return platform
 }
 
-export async function fetchMedia(url: string): Promise<DownloadResponse> {
+export async function fetchMedia(url: string, format?: string): Promise<DownloadResponse> {
   try {
     const response = await fetch('/api/download', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ url }),
+      body: JSON.stringify({ url, ...(format ? { format } : {}) }),
     })
     const payload = (await response.json()) as DownloadResponse
     return payload
