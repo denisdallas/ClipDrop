@@ -1,0 +1,82 @@
+/* @import url() FONT IMPORTS MUST ALWAYS BE AT THE VERY TOP OF THIS FILE, ABOVE THE TAILWIND IMPORT — DO NOT DELETE THIS COMMENT */
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap');
+
+/* CRITICAL: THE FOLLOWING TAILWIND IMPORT MUST NEVER BE DELETED — DO NOT DELETE THIS COMMENT */
+@import 'tailwindcss';
+/* END TAILWIND IMPORTS — ALL OTHER CSS MUST GO BELOW THIS LINE */
+
+/* Dark ("Deep Emerald & Cyber Teal") is the default; [data-theme='light'] overrides below. */
+@theme {
+  --font-sans: 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --color-bg: #04100e;
+  --color-fg: #ecfdf5;
+  --color-muted: #94a3b8;
+
+  /* Frosted glass */
+  --color-glass: rgb(8 28 25 / 0.75);
+  --color-glass-line: rgb(52 211 153 / 0.15);
+  --color-hairline: rgb(52 211 153 / 0.1);
+
+  /* Emerald → cyan */
+  --color-accent: #34d399;
+  --color-accent-hover: #6ee7b7;
+  --color-accent-ink: #020617;
+  --color-cyan: #22d3ee;
+  /* Tints legible as text/icons on the current background */
+  --color-accent-text: #34d399;
+  --color-cyan-text: #22d3ee;
+
+  --color-danger: #f87171;
+
+  --color-brand-youtube: #ff0033;
+  --color-brand-tiktok: #00f2fe;
+  --color-brand-instagram: #e1306c;
+  --color-brand-facebook: #1877f2;
+  --color-brand-x: #ffffff;
+
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+:root,
+[data-theme='dark'] {
+  --spotlight-base: radial-gradient(closest-side at 42% 50%, rgb(16 185 129 / 0.2), transparent),
+    radial-gradient(closest-side at 60% 52%, rgb(6 182 212 / 0.15), transparent);
+  --glass-shadow: 0 20px 60px -24px rgb(0 0 0 / 0.9);
+  --cta-shadow: 0 10px 15px -3px rgb(16 185 129 / 0.25), 0 4px 6px -4px rgb(16 185 129 / 0.25);
+  color-scheme: dark;
+}
+
+[data-theme='light'] {
+  --color-bg: #ecfdf7;
+  --color-fg: #05201b;
+  --color-muted: #475569;
+
+  --color-glass: rgb(255 255 255 / 0.85);
+  --color-glass-line: rgb(6 78 59 / 0.1);
+  --color-hairline: rgb(6 78 59 / 0.1);
+
+  --color-accent-text: #059669;
+  --color-cyan-text: #0891b2;
+  --color-danger: #dc2626;
+  --color-brand-x: #05201b;
+
+  --spotlight-base: radial-gradient(closest-side at 42% 50%, rgb(52 211 153 / 0.28), transparent),
+    radial-gradient(closest-side at 60% 52%, rgb(103 232 249 / 0.3), transparent);
+  --glass-shadow: 0 20px 25px -5px rgb(2 44 34 / 0.05), 0 8px 10px -6px rgb(2 44 34 / 0.05);
+  --cta-shadow: 0 10px 15px -3px rgb(16 185 129 / 0.25), 0 4px 6px -4px rgb(16 185 129 / 0.25);
+  color-scheme: light;
+}
+
+html,
+body {
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: rgb(52 211 153 / 0.35);
+}
