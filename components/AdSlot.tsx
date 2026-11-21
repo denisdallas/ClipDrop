@@ -31,6 +31,7 @@ export function AdSlot({ slotName, dimensions, className = '', children }: Props
     >
       <p className="mb-1.5 text-[10px] font-medium tracking-wide text-muted/70">Sponsored</p>
       <div className="flex min-h-[var(--mh)] w-full items-center justify-center overflow-hidden rounded-xl border border-hairline bg-glass/40 sm:min-h-[var(--dh)]">
+        {/* Paste the approved ad network's <script> tag and placement markup here, or pass them as children. */}
         {children}
       </div>
     </aside>

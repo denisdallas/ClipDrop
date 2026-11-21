@@ -1,7 +1,6 @@
 /**
- * Client-side stand-in for `POST /api/download`.
- * The response shape here is the contract the Next.js route returns, so the UI won't change
- * when the route is wired to a real provider (see the "Next.js Handoff" doc on the canvas).
+ * Client adapter for `POST /api/download`. The route returns this response shape in mock mode
+ * and can be connected to a provider-specific API later.
  */
 import { detectPlatform, PLATFORMS, type PlatformId } from './platforms'
 
@@ -34,7 +33,16 @@ export type DownloadResponse = { ok: true; data: MediaResult } | { ok: false; er
 export function validateUrl(url: string): MediaError | PlatformId {
   const trimmed = url.trim()
   if (!trimmed) return { code: 'invalid_url', message: 'Paste a link to get started.' }
-  const platform = detectPlatform(trimmed)
+  let parsedUrl: URL
+  try {
+    parsedUrl = new URL(trimmed)
+  } catch {
+    return { code: 'invalid_url', message: 'Enter a valid link from a supported platform.' }
+  }
+  if (!['http:', 'https:'].includes(parsedUrl.protocol) || parsedUrl.username || parsedUrl.password) {
+    return { code: 'invalid_url', message: 'Enter a valid link from a supported platform.' }
+  }
+  const platform = detectPlatform(parsedUrl.href)
   if (!platform) {
     return {
       code: 'unsupported',
@@ -50,11 +58,21 @@ export function validateUrl(url: string): MediaError | PlatformId {
   return platform
 }
 
-export async function fetchMedia(url: string, delayMs = 900): Promise<DownloadResponse> {
-  await new Promise((r) => setTimeout(r, delayMs))
-  const v = validateUrl(url)
-  if (typeof v !== 'string') return { ok: false, error: v }
-  return { ok: true, data: mockFor(v, url) }
+export async function fetchMedia(url: string): Promise<DownloadResponse> {
+  try {
+    const response = await fetch('/api/download', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url }),
+    })
+    const payload = (await response.json()) as DownloadResponse
+    return payload
+  } catch {
+    return {
+      ok: false,
+      error: { code: 'not_found', message: 'The download service is temporarily unavailable. Please try again.' },
+    }
+  }
 }
 
 export function mockFor(platform: PlatformId, url: string): MediaResult {

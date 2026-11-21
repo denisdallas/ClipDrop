@@ -1,12 +1,15 @@
-import React, { useEffect, useRef, useState } from 'react'
+'use client'
+
+import React, { useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { AlertCircle, ArrowDown, ClipboardPaste, Loader2, X } from 'lucide-react'
 
-import { TopBar } from '../shared/clipdrop/TopBar'
-import { AdSlot } from '../shared/clipdrop/AdSlot'
-import { ResultDrawer } from '../shared/clipdrop/ResultDrawer'
-import { FeatureStrip } from '../shared/clipdrop/FeatureStrip'
-import { SiteFooter } from '../shared/clipdrop/SiteFooter'
+import { AdSlot } from '../AdSlot'
+import { FeatureStrip } from './FeatureStrip'
+import { ResultDrawer } from './ResultDrawer'
+import { SiteFooter } from './SiteFooter'
+import { TopBar } from './TopBar'
+import { useTheme } from './ThemeProvider'
 import {
   BRAND_COLOR,
   HERO_COPY,
@@ -17,15 +20,14 @@ import {
   detectPlatform,
   type PlatformId,
   type Route,
-} from '../shared/clipdrop/platforms'
-import { fetchMedia, mockFor, validateUrl, type MediaError, type MediaResult } from '../shared/clipdrop/api'
+} from './platforms'
+import { fetchMedia, mockFor, validateUrl, type MediaError, type MediaResult } from './api'
 
-type Props = Partial<typeof args> & { onNavigate?: (route: Route) => void }
+type Props = Partial<typeof args>
 
 export default function Downloader(props: Props) {
-  const { platform, state, adZones, theme: themeArg, onNavigate } = { ...args, ...props }
-  const [theme, setTheme] = useState<Theme>(themeArg as Theme)
-  useEffect(() => setTheme(themeArg as Theme), [themeArg])
+  const { platform, state, adZones } = { ...args, ...props }
+  const { theme, toggleTheme } = useTheme()
 
   // Remount when the previewed state or route changes so the screen reseeds cleanly.
   return (
@@ -35,8 +37,7 @@ export default function Downloader(props: Props) {
       preview={state as Preview}
       adZones={adZones}
       theme={theme}
-      onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
-      onNavigate={onNavigate}
+      onToggleTheme={toggleTheme}
     />
   )
 }
@@ -47,14 +48,12 @@ function Screen({
   adZones,
   theme,
   onToggleTheme,
-  onNavigate,
 }: {
   route: Route
   preview: Preview
   adZones: boolean
   theme: Theme
   onToggleTheme: () => void
-  onNavigate?: (route: Route) => void
 }) {
   const seeded = seed(route, preview)
   const [url, setUrl] = useState(seeded.url)
@@ -83,7 +82,7 @@ function Screen({
     const id = ++requestId.current
     setStatus('loading')
     setError(null)
-    const res = await fetchMedia(target, 700)
+    const res = await fetchMedia(target)
     if (id !== requestId.current) return
     if ('data' in res) {
       setResult(res.data)
@@ -153,7 +152,7 @@ function Screen({
         ))}
       </div>
 
-      <TopBar active={route} onNavigate={onNavigate} theme={theme} onToggleTheme={onToggleTheme} />
+      <TopBar active={route} theme={theme} onToggleTheme={onToggleTheme} />
 
       <main className="flex flex-1 flex-col items-center justify-center px-4 pt-6 pb-6 sm:px-6">
         {adZones && <AdSlot slotName="top-leaderboard" dimensions="728x90" className="mb-12 sm:mb-14" />}
@@ -286,7 +285,7 @@ function Screen({
         </div>
       )}
 
-      <SiteFooter onNavigate={onNavigate} />
+      <SiteFooter />
     </div>
   )
 }
