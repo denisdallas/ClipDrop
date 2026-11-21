@@ -23,46 +23,32 @@ export function AdsterraLeaderboard({ placementKey }: Props) {
     const container = containerRef.current
     if (!container || !placementKey) return
 
-    const mediaQuery = window.matchMedia('(min-width: 776px)')
     const adWindow = window as AdsterraWindow
-    let script: HTMLScriptElement | null = null
+    adWindow.atOptions = {
+      key: placementKey,
+      format: 'iframe',
+      height: 90,
+      width: 728,
+      params: {},
+    }
 
-    const clearAd = () => {
-      script?.remove()
-      script = null
+    const script = document.createElement('script')
+    script.async = true
+    script.src = `https://bellnewyork.org/22/${encodeURIComponent(placementKey)}`
+    container.appendChild(script)
+
+    return () => {
+      script.remove()
       container.replaceChildren()
       delete adWindow.atOptions
     }
-
-    const syncAd = () => {
-      if (!mediaQuery.matches) {
-        clearAd()
-        return
-      }
-      if (script) return
-
-      adWindow.atOptions = {
-        key: placementKey,
-        format: 'iframe',
-        height: 90,
-        width: 728,
-        params: {},
-      }
-
-      script = document.createElement('script')
-      script.async = true
-      script.src = `https://bellnewyork.org/22/${encodeURIComponent(placementKey)}`
-      container.appendChild(script)
-    }
-
-    syncAd()
-    mediaQuery.addEventListener('change', syncAd)
-
-    return () => {
-      mediaQuery.removeEventListener('change', syncAd)
-      clearAd()
-    }
   }, [placementKey])
 
-  return <div ref={containerRef} id="adsterra-728x90" className="h-[90px] w-[728px] max-w-full overflow-hidden" />
+  return (
+    <div
+      ref={containerRef}
+      id="adsterra-728x90"
+      style={{ width: 728, maxWidth: '100%', height: 90, margin: '16px auto', overflow: 'hidden' }}
+    />
+  )
 }
