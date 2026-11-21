@@ -6,7 +6,7 @@ import { detectPlatform, PLATFORMS, type PlatformId } from './platforms'
 
 export type MediaFormat = {
   label: string
-  quality: '1080p' | '720p' | 'audio' | 'original'
+  quality: '1080p' | '720p' | 'audio' | 'original' | 'image'
   url: string
   ext: 'mp4' | 'mp3' | 'jpg'
   size: string
@@ -46,7 +46,7 @@ export function validateUrl(url: string): MediaError | PlatformId {
   if (!platform) {
     return {
       code: 'unsupported',
-      message: "That link isn't from a platform we support yet. Try a YouTube, TikTok, Instagram, Facebook or X link.",
+      message: "That link isn't from a platform we support yet. Try a YouTube, TikTok, Instagram, Facebook, X or Pinterest link.",
     }
   }
   if (/private|stories\/|\/login/i.test(trimmed)) {
@@ -76,6 +76,9 @@ export async function fetchMedia(url: string): Promise<DownloadResponse> {
 }
 
 export function mockFor(platform: PlatformId, url: string): MediaResult {
+  if (platform === 'pinterest' && /[?&]media=image(?:&|$)/i.test(url)) {
+    return { ...PINTEREST_IMAGE, platform }
+  }
   const isAlbum = (platform === 'instagram' && /\/p\//.test(url)) || (platform === 'tiktok' && /\/photo\//.test(url))
   if (isAlbum) return { ...ALBUM, platform, author: platform === 'tiktok' ? '@wanderwithjun' : '@jun.wanders' }
   return { ...VIDEOS[platform], platform }
@@ -138,6 +141,28 @@ const VIDEOS: Record<PlatformId, Omit<MediaResult, 'platform'>> = {
     duration: '0:58',
     formats: videoFormats('22 MB', '9.8 MB', '0.9 MB'),
   },
+  pinterest: {
+    title: 'A quiet morning in a sunlit Kyoto kitchen',
+    author: 'Mika’s Home Journal',
+    thumbnail: IMG.ramen,
+    mediaType: 'video',
+    duration: '0:18',
+    formats: [
+      { label: 'Download MP4 1080p', quality: '1080p', ext: 'mp4', size: '28.6 MB', url: '#mock-pinterest-1080p' },
+      { label: 'Download MP4 720p', quality: '720p', ext: 'mp4', size: '14.2 MB', url: '#mock-pinterest-720p' },
+    ],
+  },
+}
+
+const PINTEREST_IMAGE: Omit<MediaResult, 'platform'> = {
+  title: 'Warm, minimal Kyoto tea room inspiration',
+  author: 'Mika’s Home Journal',
+  thumbnail: IMG.torii,
+  mediaType: 'album',
+  formats: [
+    { label: 'Download original JPG', quality: 'image', ext: 'jpg', size: '4.8 MB', url: '#mock-pinterest-original' },
+  ],
+  images: [{ id: 'pinterest-image', thumbnail: IMG.torii, url: '#mock-pinterest-original', width: 2400, height: 3600 }],
 }
 
 const ALBUM: Omit<MediaResult, 'platform'> = {

@@ -27,18 +27,18 @@ export async function POST(request: Request) {
   try {
     parsedUrl = new URL(submittedUrl)
   } catch {
-    return errorResponse({ code: 'invalid_url', message: 'Enter a valid YouTube, TikTok, Instagram, Facebook, or X link.' })
+    return errorResponse({ code: 'invalid_url', message: 'Enter a valid YouTube, TikTok, Instagram, Facebook, X, or Pinterest link.' })
   }
 
   if (!['http:', 'https:'].includes(parsedUrl.protocol) || parsedUrl.username || parsedUrl.password) {
-    return errorResponse({ code: 'invalid_url', message: 'Enter a valid YouTube, TikTok, Instagram, Facebook, or X link.' })
+    return errorResponse({ code: 'invalid_url', message: 'Enter a valid YouTube, TikTok, Instagram, Facebook, X, or Pinterest link.' })
   }
 
   const platform = detectPlatform(parsedUrl.href)
   if (!platform) {
     return errorResponse({
       code: 'unsupported',
-      message: "That link isn't from a supported platform. Try YouTube, TikTok, Instagram, Facebook, or X.",
+      message: "That link isn't from a supported platform. Try YouTube, TikTok, Instagram, Facebook, X, or Pinterest.",
     })
   }
 

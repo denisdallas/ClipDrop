@@ -23,6 +23,7 @@
   --color-brand-instagram: #e1306c;
   --color-brand-facebook: #1877f2;
   --color-brand-x: #ffffff;
+  --color-brand-pinterest: #E60023;
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
@@ -47,6 +48,7 @@
   --color-cyan-text: #0891b2;
   --color-danger: #dc2626;
   --color-brand-x: #05201b;
+  --color-brand-pinterest: #E60023;
   --spotlight-base:
     radial-gradient(closest-side at 42% 50%, rgb(52 211 153 / 0.28), transparent),
     radial-gradient(closest-side at 60% 52%, rgb(103 232 249 / 0.3), transparent);

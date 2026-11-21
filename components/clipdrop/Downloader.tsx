@@ -302,31 +302,40 @@ function PlatformDot({
   onSelect: () => void
 }) {
   const name = PLATFORMS[id].name
+  const [hovered, setHovered] = useState(false)
+  const [focused, setFocused] = useState(false)
+  const tooltipVisible = hovered || focused
+
   return (
-    <li className="group relative" style={{ '--brand': BRAND_COLOR[id] } as React.CSSProperties}>
+    <li className="relative" style={{ '--brand': BRAND_COLOR[id] } as React.CSSProperties}>
       <button
         type="button"
         onClick={onSelect}
+        onPointerEnter={() => setHovered(true)}
+        onPointerLeave={() => setHovered(false)}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
         aria-pressed={lit}
         aria-label={lit ? `${name} selected — click to clear` : `Fill a sample ${name} link`}
         className={`grid size-9 cursor-pointer place-items-center rounded-full outline-none
           transition-[color,transform,filter] duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)]
-          hover:-translate-y-0.5 hover:scale-110 hover:text-[var(--brand)]
-          hover:[filter:drop-shadow(0_0_10px_color-mix(in_oklab,var(--brand)_55%,transparent))]
-          focus-visible:text-[var(--brand)] active:scale-95
-          motion-reduce:transition-colors motion-reduce:hover:transform-none ${
-            lit
-              ? 'scale-110 text-[var(--brand)] [filter:drop-shadow(0_0_10px_color-mix(in_oklab,var(--brand)_70%,transparent))]'
-              : hinted
-                ? 'text-fg/70'
-                : 'text-fg/40'
+          active:scale-95 motion-reduce:transition-colors motion-reduce:hover:transform-none ${
+            hovered || focused
+              ? '-translate-y-0.5 scale-110 text-[var(--brand)] [filter:drop-shadow(0_0_10px_color-mix(in_oklab,var(--brand)_55%,transparent))]'
+              : lit
+                ? 'scale-110 text-[var(--brand)] [filter:drop-shadow(0_0_10px_color-mix(in_oklab,var(--brand)_70%,transparent))]'
+                : hinted
+                  ? 'text-fg/70'
+                  : 'text-fg/40'
           }`}
       >
         <PlatformIcon id={id} className="size-[18px]" />
       </button>
       <span
         role="tooltip"
-        className="pointer-events-none absolute bottom-full left-1/2 mb-1.5 -translate-x-1/2 translate-y-1 rounded-full border border-glass-line bg-glass px-2 py-0.5 text-[11px] font-medium whitespace-nowrap text-fg opacity-0 backdrop-blur-xl transition-[opacity,transform] duration-150 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-has-[:focus-visible]:translate-y-0 group-has-[:focus-visible]:opacity-100"
+        className={`pointer-events-none absolute bottom-full left-1/2 mb-1.5 -translate-x-1/2 rounded-full border border-glass-line bg-glass px-2 py-0.5 text-[11px] font-medium whitespace-nowrap text-fg backdrop-blur-xl transition-[opacity,transform] duration-150 ease-out ${
+          tooltipVisible ? 'translate-y-0 opacity-100' : 'translate-y-1 opacity-0'
+        }`}
       >
         {name}
       </span>
@@ -375,7 +384,7 @@ export const args = {
 }
 
 export const argTypes = {
-  platform: { control: 'select', options: ['all', 'youtube', 'tiktok', 'instagram', 'facebook', 'twitter'] },
+  platform: { control: 'select', options: ['all', 'youtube', 'tiktok', 'instagram', 'facebook', 'twitter', 'pinterest'] },
   state: { control: 'select', options: ['idle', 'detected', 'loading', 'result', 'error'] },
   theme: { control: 'radio', options: ['dark', 'light'] },
   adZones: { control: 'boolean' },

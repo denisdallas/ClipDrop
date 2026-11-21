@@ -84,4 +84,5 @@ const PILL_LABEL: Record<MediaFormat['quality'], string> = {
   '720p': 'MP4 720p',
   audio: 'MP3 Audio',
   original: 'All photos',
+  image: 'JPG Original',
 }

@@ -6,7 +6,7 @@ import './globals.css'
 
 export const metadata: Metadata = {
   title: 'ClipDrop — Free Video Downloader',
-  description: 'Save public videos from YouTube, TikTok, Instagram, Facebook, and X with ClipDrop.',
+  description: 'Save public videos from YouTube, TikTok, Instagram, Facebook, X, and Pinterest with ClipDrop.',
   icons: { icon: '/icon.svg' },
 }
 
