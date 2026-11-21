@@ -1,4 +1,4 @@
-import React from 'react'
+import Link from 'next/link'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Moon, Sun } from 'lucide-react'
 
@@ -6,43 +6,35 @@ import { PLATFORMS, PLATFORM_IDS, ROUTE_PATH, type Route } from './platforms'
 
 export function TopBar({
   active,
-  onNavigate,
   theme = 'dark',
   onToggleTheme,
 }: {
   active: Route
-  onNavigate?: (route: Route) => void
   theme?: 'dark' | 'light'
   onToggleTheme?: () => void
 }) {
-  const go = (route: Route) => (e: React.MouseEvent) => {
-    e.preventDefault()
-    onNavigate?.(route)
-  }
-
   return (
     <header className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-      <a href="/" onClick={go('all')} aria-label="ClipDrop home" className="flex shrink-0 items-center gap-2.5 rounded-md">
+      <Link href="/" aria-label="ClipDrop home" className="flex shrink-0 items-center gap-2.5 rounded-md">
         <Logo />
         <span className="hidden text-[15px] font-semibold tracking-[-0.02em] sm:inline">ClipDrop</span>
-      </a>
+      </Link>
 
       <div className="flex min-w-0 items-center gap-2 sm:gap-5">
       <nav aria-label="Platforms" className="flex min-w-0 items-center gap-3 overflow-x-auto [scrollbar-width:none] sm:gap-6">
         {PLATFORM_IDS.map((id) => {
           const isActive = active === id
           return (
-            <a
+            <Link
               key={id}
               href={ROUTE_PATH[id]}
-              onClick={go(isActive ? 'all' : id)}
               aria-current={isActive ? 'page' : undefined}
               className={`text-[13px] whitespace-nowrap transition-colors duration-150 ${
                 isActive ? 'text-fg' : 'text-muted hover:text-fg'
               }`}
             >
               {PLATFORMS[id].short}
-            </a>
+            </Link>
           )
         })}
       </nav>

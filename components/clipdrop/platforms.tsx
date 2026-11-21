@@ -1,9 +1,9 @@
 import React from 'react'
 
-export type PlatformId = 'youtube' | 'tiktok' | 'instagram' | 'facebook' | 'twitter'
+export type PlatformId = 'youtube' | 'tiktok' | 'instagram' | 'facebook' | 'twitter' | 'pinterest'
 export type Route = 'all' | PlatformId
 
-export const PLATFORM_IDS: PlatformId[] = ['youtube', 'tiktok', 'instagram', 'facebook', 'twitter']
+export const PLATFORM_IDS: PlatformId[] = ['youtube', 'tiktok', 'instagram', 'facebook', 'twitter', 'pinterest']
 
 export const PLATFORMS: Record<PlatformId, { name: string; short: string; path: string; hosts: string[] }> = {
   youtube: { name: 'YouTube', short: 'YouTube', path: '/youtube', hosts: ['youtube.com', 'youtu.be', 'm.youtube.com'] },
@@ -11,6 +11,7 @@ export const PLATFORMS: Record<PlatformId, { name: string; short: string; path: 
   instagram: { name: 'Instagram', short: 'Instagram', path: '/instagram', hosts: ['instagram.com', 'instagr.am'] },
   facebook: { name: 'Facebook', short: 'Facebook', path: '/facebook', hosts: ['facebook.com', 'fb.watch', 'm.facebook.com'] },
   twitter: { name: 'X (Twitter)', short: 'X', path: '/twitter', hosts: ['x.com', 'twitter.com', 'mobile.twitter.com'] },
+  pinterest: { name: 'Pinterest', short: 'Pinterest', path: '/pinterest', hosts: ['pinterest.com', 'pin.it'] },
 }
 
 export const ROUTE_PATH: Record<Route, string> = {
@@ -20,6 +21,7 @@ export const ROUTE_PATH: Record<Route, string> = {
   instagram: '/instagram',
   facebook: '/facebook',
   twitter: '/twitter',
+  pinterest: '/pinterest',
 }
 
 /** Matches a typed or pasted string to a supported platform, tolerant of missing protocol. */
@@ -50,6 +52,7 @@ export const SAMPLE_LINKS: Record<PlatformId, { video: string; album?: string }>
   },
   facebook: { video: 'https://www.facebook.com/watch/?v=1029384756102938' },
   twitter: { video: 'https://x.com/nasa/status/1798234567890123456' },
+  pinterest: { video: 'https://www.pinterest.com/pin/104427285103507210/' },
 }
 
 /** Brand accent each icon lights up in when its link is detected. */
@@ -59,16 +62,18 @@ export const BRAND_COLOR: Record<PlatformId, string> = {
   instagram: 'var(--color-brand-instagram)',
   facebook: 'var(--color-brand-facebook)',
   twitter: 'var(--color-brand-x)',
+  pinterest: 'var(--color-brand-pinterest)',
 }
 
 /** Short, punchy hero copy for the single-screen layout. */
 export const HERO_COPY: Record<Route, { h1: string; sub: string }> = {
-  all: { h1: 'Save anything.', sub: 'YouTube, TikTok, Instagram, Facebook and X. No login, no watermark.' },
+  all: { h1: 'Save anything.', sub: 'YouTube, TikTok, Instagram, Facebook, X and Pinterest. No login, no watermark.' },
   youtube: { h1: 'Save from YouTube.', sub: 'Videos and Shorts as 1080p MP4 or MP3. No login.' },
   tiktok: { h1: 'Save from TikTok.', sub: 'Videos without the watermark. No login.' },
   instagram: { h1: 'Save from Instagram.', sub: 'Reels and posts from public accounts. No login.' },
   facebook: { h1: 'Save from Facebook.', sub: 'Public videos and Reels in HD. No login.' },
   twitter: { h1: 'Save from X.', sub: 'Videos and GIFs from any public post. No login.' },
+  pinterest: { h1: 'Save from Pinterest.', sub: 'Download public video pins and high-resolution images. No login.' },
 }
 
 export const PAGE_COPY: Record<Route, { h1: string; description: string }> = {
@@ -102,9 +107,14 @@ export const PAGE_COPY: Record<Route, { h1: string; description: string }> = {
     description:
       'Save videos and GIFs from posts on X as MP4. Paste the post link from x.com or twitter.com and download in one click.',
   },
+  pinterest: {
+    h1: 'Pinterest Video & Image Downloader',
+    description:
+      'Download public Pinterest video pins as MP4 or save high-resolution pin images. Paste a pinterest.com or pin.it link with ClipDrop.',
+  },
 }
 
-/* ---------- Brand marks (Lucide has no TikTok/X glyphs, so all five are drawn here for consistency) ---------- */
+/* ---------- Brand marks use currentColor so detection and hover share the platform accent. ---------- */
 
 export function PlatformIcon({ id, className = 'size-4' }: { id: PlatformId; className?: string }) {
   if (id === 'instagram') {
@@ -132,4 +142,6 @@ const ICON_PATHS: Record<Exclude<PlatformId, 'instagram'>, string> = {
     'M9.1 23.69v-7.98H6.63v-3.67H9.1v-1.58c0-4.09 1.85-5.98 5.86-5.98.4 0 .96.04 1.47.1.38.04.76.11 1.14.2v3.32l-.65-.03h-.73c-.71 0-1.26.1-1.68.31a1.69 1.69 0 0 0-.68.62c-.26.42-.37 1-.37 1.75v1.3h3.92l-.67 3.67h-3.25v8.24C19.4 23.24 24 18.18 24 12.04 24 5.42 18.63.04 12 .04S0 5.42 0 12.04c0 5.63 3.87 10.35 9.1 11.65Z',
   twitter:
     'M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.41l-5.8-7.58-6.64 7.58H.47l8.6-9.83L0 1.15h7.59l5.24 6.93 6.07-6.93Zm-1.29 19.5h2.04L6.49 3.24H4.3l13.31 17.41Z',
+  pinterest:
+    'M12 0C5.373 0 0 5.373 0 12c0 5.084 3.163 9.428 7.627 11.194-.105-.951-.2-2.411.042-3.446.219-.936 1.407-5.956 1.407-5.956s-.359-.72-.359-1.782c0-1.668.967-2.915 2.17-2.915 1.023 0 1.517.768 1.517 1.689 0 1.028-.655 2.566-.992 3.99-.282 1.192.599 2.164 1.774 2.164 2.13 0 3.766-2.245 3.766-5.484 0-2.867-2.06-4.87-5.004-4.87-3.41 0-5.413 2.558-5.413 5.2 0 1.03.397 2.135.893 2.737.098.119.112.223.083.344l-.33 1.33c-.052.215-.172.261-.397.157-1.48-.689-2.405-2.855-2.405-4.596 0-3.742 2.718-7.177 7.837-7.177 4.112 0 7.31 2.93 7.31 6.842 0 4.083-2.574 7.367-6.147 7.367-1.2 0-2.33-.624-2.716-1.361l-.738 2.81c-.267 1.024-.987 2.307-1.47 3.09 1.107.342 2.282.527 3.5.527 6.627 0 12-5.373 12-12S18.627 0 12 0Z',
 }

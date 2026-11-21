@@ -1,47 +1,32 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
+import { cookies } from 'next/headers'
+import { ThemeProvider } from '@/components/clipdrop/ThemeProvider'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'v0 App',
-  description: 'Created with v0',
-  generator: 'v0.app',
-  icons: {
-    icon: [
-      {
-        url: '/icon-light-32x32.png',
-        media: '(prefers-color-scheme: light)',
-      },
-      {
-        url: '/icon-dark-32x32.png',
-        media: '(prefers-color-scheme: dark)',
-      },
-      {
-        url: '/icon.svg',
-        type: 'image/svg+xml',
-      },
-    ],
-    apple: '/apple-icon.png',
-  },
+  title: 'ClipDrop — Free Video Downloader',
+  description: 'Save public videos from YouTube, TikTok, Instagram, Facebook, X, and Pinterest with ClipDrop.',
+  icons: { icon: '/icon.svg' },
 }
 
 export const viewport: Viewport = {
-  colorScheme: 'light dark',
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: 'white' },
-    { media: '(prefers-color-scheme: dark)', color: 'black' },
-  ],
+  colorScheme: 'dark light',
+  themeColor: '#04100e',
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const savedTheme = (await cookies()).get('clipdrop-theme')?.value
+  const theme = savedTheme === 'light' ? 'light' : 'dark'
+
   return (
-    <html lang="en">
+    <html lang="en" data-theme={theme}>
       <body className="antialiased">
-        {children}
+        <ThemeProvider initialTheme={theme}>{children}</ThemeProvider>
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>

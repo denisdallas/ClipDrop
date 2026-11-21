@@ -1,15 +1,14 @@
 /**
- * Client-side stand-in for `POST /api/download`.
- * The response shape here is the contract the Next.js route returns, so the UI won't change
- * when the route is wired to a real provider (see the "Next.js Handoff" doc on the canvas).
+ * Client adapter for `POST /api/download`. The route returns this response shape in mock mode
+ * and can be connected to a provider-specific API later.
  */
 import { detectPlatform, PLATFORMS, type PlatformId } from './platforms'
 
 export type MediaFormat = {
   label: string
-  quality: '1080p' | '720p' | 'audio' | 'original'
+  quality: '1080p' | '720p' | 'audio' | 'original' | 'image' | 'file'
   url: string
-  ext: 'mp4' | 'mp3' | 'jpg'
+  ext: string
   size: string
 }
 
@@ -20,7 +19,7 @@ export type MediaResult = {
   author: string
   thumbnail: string
   platform: PlatformId
-  mediaType: 'video' | 'album'
+  mediaType: 'video' | 'image' | 'audio' | 'album'
   duration?: string
   formats: MediaFormat[]
   images?: AlbumImage[]
@@ -34,11 +33,20 @@ export type DownloadResponse = { ok: true; data: MediaResult } | { ok: false; er
 export function validateUrl(url: string): MediaError | PlatformId {
   const trimmed = url.trim()
   if (!trimmed) return { code: 'invalid_url', message: 'Paste a link to get started.' }
-  const platform = detectPlatform(trimmed)
+  let parsedUrl: URL
+  try {
+    parsedUrl = new URL(trimmed)
+  } catch {
+    return { code: 'invalid_url', message: 'Enter a valid link from a supported platform.' }
+  }
+  if (!['http:', 'https:'].includes(parsedUrl.protocol) || parsedUrl.username || parsedUrl.password) {
+    return { code: 'invalid_url', message: 'Enter a valid link from a supported platform.' }
+  }
+  const platform = detectPlatform(parsedUrl.href)
   if (!platform) {
     return {
       code: 'unsupported',
-      message: "That link isn't from a platform we support yet. Try a YouTube, TikTok, Instagram, Facebook or X link.",
+      message: "That link isn't from a platform we support yet. Try a YouTube, TikTok, Instagram, Facebook, X or Pinterest link.",
     }
   }
   if (/private|stories\/|\/login/i.test(trimmed)) {
@@ -50,14 +58,27 @@ export function validateUrl(url: string): MediaError | PlatformId {
   return platform
 }
 
-export async function fetchMedia(url: string, delayMs = 900): Promise<DownloadResponse> {
-  await new Promise((r) => setTimeout(r, delayMs))
-  const v = validateUrl(url)
-  if (typeof v !== 'string') return { ok: false, error: v }
-  return { ok: true, data: mockFor(v, url) }
+export async function fetchMedia(url: string, format?: string): Promise<DownloadResponse> {
+  try {
+    const response = await fetch('/api/download', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url, ...(format ? { format } : {}) }),
+    })
+    const payload = (await response.json()) as DownloadResponse
+    return payload
+  } catch {
+    return {
+      ok: false,
+      error: { code: 'not_found', message: 'The download service is temporarily unavailable. Please try again.' },
+    }
+  }
 }
 
 export function mockFor(platform: PlatformId, url: string): MediaResult {
+  if (platform === 'pinterest' && /[?&]media=image(?:&|$)/i.test(url)) {
+    return { ...PINTEREST_IMAGE, platform }
+  }
   const isAlbum = (platform === 'instagram' && /\/p\//.test(url)) || (platform === 'tiktok' && /\/photo\//.test(url))
   if (isAlbum) return { ...ALBUM, platform, author: platform === 'tiktok' ? '@wanderwithjun' : '@jun.wanders' }
   return { ...VIDEOS[platform], platform }
@@ -120,6 +141,28 @@ const VIDEOS: Record<PlatformId, Omit<MediaResult, 'platform'>> = {
     duration: '0:58',
     formats: videoFormats('22 MB', '9.8 MB', '0.9 MB'),
   },
+  pinterest: {
+    title: 'A quiet morning in a sunlit Kyoto kitchen',
+    author: 'Mika’s Home Journal',
+    thumbnail: IMG.ramen,
+    mediaType: 'video',
+    duration: '0:18',
+    formats: [
+      { label: 'Download MP4 1080p', quality: '1080p', ext: 'mp4', size: '28.6 MB', url: '#mock-pinterest-1080p' },
+      { label: 'Download MP4 720p', quality: '720p', ext: 'mp4', size: '14.2 MB', url: '#mock-pinterest-720p' },
+    ],
+  },
+}
+
+const PINTEREST_IMAGE: Omit<MediaResult, 'platform'> = {
+  title: 'Warm, minimal Kyoto tea room inspiration',
+  author: 'Mika’s Home Journal',
+  thumbnail: IMG.torii,
+  mediaType: 'album',
+  formats: [
+    { label: 'Download original JPG', quality: 'image', ext: 'jpg', size: '4.8 MB', url: '#mock-pinterest-original' },
+  ],
+  images: [{ id: 'pinterest-image', thumbnail: IMG.torii, url: '#mock-pinterest-original', width: 2400, height: 3600 }],
 }
 
 const ALBUM: Omit<MediaResult, 'platform'> = {

@@ -5,7 +5,11 @@ import { BRAND_COLOR, PLATFORMS, PlatformIcon } from './platforms'
 import type { MediaFormat, MediaResult } from './api'
 
 export function ResultDrawer({ result }: { result: MediaResult }) {
-  const meta = result.mediaType === 'album' ? `${result.images?.length ?? 0} photos` : result.duration
+  const imageCount = result.images?.length ?? 1
+  const meta =
+    result.mediaType === 'video' || result.mediaType === 'audio'
+      ? result.duration
+      : `${imageCount} ${imageCount === 1 ? 'photo' : 'photos'}`
 
   return (
     <article className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-x-4 gap-y-3 rounded-[28px] border border-glass-line bg-glass p-3 shadow-[var(--glass-shadow)] backdrop-blur-xl sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-x-5">
@@ -49,8 +53,11 @@ function FormatPill({ format, primary }: { format: MediaFormat; primary: boolean
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
 
+  const isMock = format.url.startsWith('#mock-')
+
   function start(e: React.MouseEvent) {
-    e.preventDefault() // mock URLs — remove once formats carry real links
+    if (!isMock) return
+    e.preventDefault()
     if (state === 'working') return
     setState('working')
     timers.current.push(setTimeout(() => setState('done'), 650))
@@ -60,7 +67,9 @@ function FormatPill({ format, primary }: { format: MediaFormat; primary: boolean
   return (
     <a
       href={format.url}
-      download
+      download={isMock ? undefined : true}
+      target={isMock ? undefined : '_blank'}
+      rel={isMock ? undefined : 'noopener noreferrer'}
       onClick={start}
       title={format.size}
       className={`flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium whitespace-nowrap transition-[background-color,color,transform] duration-150 ease-[var(--ease-out-strong)] active:scale-[0.97] sm:flex-none ${
@@ -74,7 +83,9 @@ function FormatPill({ format, primary }: { format: MediaFormat; primary: boolean
       ) : (
         <Download className="size-3.5 opacity-70" />
       )}
-      {PILL_LABEL[format.quality]}
+      {format.quality === 'file' || format.quality === 'image'
+        ? `${format.ext.toUpperCase()} ${format.quality === 'image' ? 'Original' : 'Download'}`
+        : PILL_LABEL[format.quality]}
     </a>
   )
 }
@@ -84,4 +95,6 @@ const PILL_LABEL: Record<MediaFormat['quality'], string> = {
   '720p': 'MP4 720p',
   audio: 'MP3 Audio',
   original: 'All photos',
+  image: 'JPG Original',
+  file: 'Download file',
 }
