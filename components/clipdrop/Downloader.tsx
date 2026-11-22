@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { AlertCircle, ArrowDown, ClipboardPaste, Loader2, X } from 'lucide-react'
 
 import { AdsterraLeaderboard } from './AdsterraLeaderboard'
+import { DownloadInterstitial } from './DownloadInterstitial'
 import { FeatureStrip } from './FeatureStrip'
 import { ResultDrawer } from './ResultDrawer'
 import { SiteFooter } from './SiteFooter'
@@ -66,6 +67,7 @@ function Screen({
   const [pasteBlocked, setPasteBlocked] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const requestId = useRef(0)
+  const [pendingDownloadUrl, setPendingDownloadUrl] = useState<string | null>(null)
   const reduce = useReducedMotion()
 
   const copy = HERO_COPY[route]
@@ -95,6 +97,20 @@ function Screen({
       setResult(null)
       setStatus('error')
     }
+  }
+
+  function requestDownload(target: string) {
+    if (typeof validateUrl(target) !== 'string') {
+      void run(target)
+      return
+    }
+    setPendingDownloadUrl(target)
+  }
+
+  function continueDownload() {
+    const target = pendingDownloadUrl
+    setPendingDownloadUrl(null)
+    if (target) void run(target)
   }
 
   function reset() {
@@ -196,7 +212,7 @@ function Screen({
             {...rise(3)}
             onSubmit={(e) => {
               e.preventDefault()
-              run(url)
+              requestDownload(url)
             }}
             className="mt-5 flex h-16 w-full items-center gap-1 rounded-full border border-glass-line bg-glass pr-2 pl-5 shadow-[var(--glass-shadow)] backdrop-blur-xl transition-[border-color,background-color] duration-200 focus-within:border-accent/40"
           >
@@ -283,6 +299,8 @@ function Screen({
       <FeatureStrip />
 
       <SiteFooter />
+
+      {pendingDownloadUrl !== null && <DownloadInterstitial onProceed={continueDownload} />}
     </div>
   )
 }
