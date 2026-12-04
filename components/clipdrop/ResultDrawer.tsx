@@ -1,5 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
-import { Check, Download, Loader2 } from 'lucide-react'
+import { Download } from 'lucide-react'
 
 import { BRAND_COLOR, PLATFORMS, PlatformIcon } from './platforms'
 import type { MediaFormat, MediaResult } from './api'
@@ -24,9 +23,7 @@ export function ResultDrawer({ result }: { result: MediaResult }) {
 
       <div className="min-w-0 self-center sm:self-end">
         <div className="flex items-center gap-2 text-[12px] text-muted">
-          <span
-            className="flex items-center gap-1.5 rounded-full bg-fg/[0.06] px-2 py-0.5 font-medium text-fg/80"
-          >
+          <span className="flex items-center gap-1.5 rounded-full bg-fg/[0.06] px-2 py-0.5 font-medium text-fg/80">
             <span style={{ color: BRAND_COLOR[result.platform] }}>
               <PlatformIcon id={result.platform} className="size-3" />
             </span>
@@ -40,8 +37,8 @@ export function ResultDrawer({ result }: { result: MediaResult }) {
       </div>
 
       <div className="col-span-2 flex flex-wrap gap-2 sm:col-span-1 sm:self-start">
-        {result.formats.map((f, i) => (
-          <FormatPill key={f.quality} format={f} primary={i === 0} />
+        {result.formats.map((format, index) => (
+          <FormatPill key={format.quality} format={format} primary={index === 0} />
         ))}
       </div>
     </article>
@@ -49,40 +46,17 @@ export function ResultDrawer({ result }: { result: MediaResult }) {
 }
 
 function FormatPill({ format, primary }: { format: MediaFormat; primary: boolean }) {
-  const [state, setState] = useState<'idle' | 'working' | 'done'>('idle')
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([])
-  useEffect(() => () => timers.current.forEach(clearTimeout), [])
-
-  const isMock = format.url.startsWith('#mock-')
-
-  function start(e: React.MouseEvent) {
-    if (!isMock) return
-    e.preventDefault()
-    if (state === 'working') return
-    setState('working')
-    timers.current.push(setTimeout(() => setState('done'), 650))
-    timers.current.push(setTimeout(() => setState('idle'), 2400))
-  }
-
   return (
     <a
       href={format.url}
-      download={isMock ? undefined : true}
-      target={isMock ? undefined : '_blank'}
-      rel={isMock ? undefined : 'noopener noreferrer'}
-      onClick={start}
+      target="_blank"
+      rel="noopener noreferrer"
       title={format.size}
       className={`flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium whitespace-nowrap transition-[background-color,color,transform] duration-150 ease-[var(--ease-out-strong)] active:scale-[0.97] sm:flex-none ${
         primary ? 'bg-fg text-bg hover:bg-fg/85' : 'bg-fg/[0.06] text-fg/85 hover:bg-fg/[0.1] hover:text-fg'
       }`}
     >
-      {state === 'working' ? (
-        <Loader2 className="size-3.5 animate-spin" />
-      ) : state === 'done' ? (
-        <Check className="size-3.5" />
-      ) : (
-        <Download className="size-3.5 opacity-70" />
-      )}
+      <Download className="size-3.5 opacity-70" />
       {format.quality === 'file' || format.quality === 'image'
         ? `${format.ext.toUpperCase()} ${format.quality === 'image' ? 'Original' : 'Download'}`
         : PILL_LABEL[format.quality]}

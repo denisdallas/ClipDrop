@@ -19,7 +19,7 @@ export function SiteFooter() {
           ))}
         </nav>
         <p className="text-muted/80 lg:ml-auto">
-          Not affiliated with any platform. Download only what you have the right to — personal fair use.
+          Not affiliated with any platform. Download only media you own or have permission to save, and follow source platform terms and applicable law.
         </p>
       </div>
     </footer>

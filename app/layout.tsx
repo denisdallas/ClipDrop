@@ -5,8 +5,8 @@ import { ThemeProvider } from '@/components/clipdrop/ThemeProvider'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'ClipDrop — Free Video Downloader',
-  description: 'Save public videos from YouTube, TikTok, Instagram, Facebook, X, and Pinterest with ClipDrop.',
+  title: 'ClipDrop — Public Media Link Checker',
+  description: 'Check whether the configured provider can retrieve media from a supported public link.',
   other: { '6a97888e-site-verification': '31bef5002eb8effe430d8067e969d27e' },
   icons: { icon: '/icon.svg' },
 }

@@ -4,7 +4,7 @@ import Downloader from '@/components/clipdrop/Downloader'
 export const metadata: Metadata = {
   title: 'Pinterest Video & Image Downloader | ClipDrop',
   description:
-    'Download public Pinterest video pins as MP4 or save high-resolution pin images. Paste a pinterest.com or pin.it link with ClipDrop.',
+    'Check whether the configured provider can return media details and a downloadable file for a public Pinterest link.',
 }
 
 export default function PinterestPage() {

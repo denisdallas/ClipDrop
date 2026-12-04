@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { mockFor, type MediaError, type MediaFormat, type MediaResult } from '@/components/clipdrop/api'
+import { type MediaError, type MediaFormat, type MediaResult } from '@/components/clipdrop/api'
 import { detectPlatform, PLATFORMS, type PlatformId } from '@/components/clipdrop/platforms'
 
 const RAPIDAPI_DEFAULT_HOST = 'instagram-downloader-download-instagram-videos-stories1.p.rapidapi.com'
@@ -160,7 +160,7 @@ export async function POST(request: Request) {
   if (/private|stories\/|\/login/i.test(`${url.pathname}${url.search}`)) {
     return errorResponse({
       code: 'private',
-      message: `This ${PLATFORMS[platform].short} post is private or requires a login. Only public posts can be previewed.`,
+      message: `This ${PLATFORMS[platform].short} post is private or requires a login. Only public posts can be requested.`,
     })
   }
 
@@ -174,7 +174,13 @@ export async function POST(request: Request) {
 
   const rapidApiKey = process.env.RAPIDAPI_KEY?.trim()
   if (!rapidApiKey) {
-    return NextResponse.json({ ok: true, data: mockFor(platform, parsedUrl) })
+    return errorResponse(
+      {
+        code: 'provider_not_configured',
+        message: 'The download provider is not configured. Set RAPIDAPI_KEY on the server to enable downloads.',
+      },
+      503,
+    )
   }
 
   const rapidApiHost = (process.env.RAPIDAPI_HOST?.trim() || RAPIDAPI_DEFAULT_HOST).toLowerCase()

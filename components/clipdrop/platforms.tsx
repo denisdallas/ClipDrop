@@ -40,21 +40,6 @@ export function detectPlatform(input: string): PlatformId | null {
   return null
 }
 
-export const SAMPLE_LINKS: Record<PlatformId, { video: string; album?: string }> = {
-  youtube: { video: 'https://www.youtube.com/watch?v=jNQXAC9IVRw' },
-  tiktok: {
-    video: 'https://www.tiktok.com/@kaelacooks/video/7301928374651928374',
-    album: 'https://www.tiktok.com/@wanderwithjun/photo/7310298374650012345',
-  },
-  instagram: {
-    video: 'https://www.instagram.com/reel/C3xKp9LsT2q/',
-    album: 'https://www.instagram.com/p/C4aLm2NoRt8/',
-  },
-  facebook: { video: 'https://www.facebook.com/watch/?v=1029384756102938' },
-  twitter: { video: 'https://x.com/nasa/status/1798234567890123456' },
-  pinterest: { video: 'https://www.pinterest.com/pin/104427285103507210/' },
-}
-
 /** Brand accent each icon lights up in when its link is detected. */
 export const BRAND_COLOR: Record<PlatformId, string> = {
   youtube: 'var(--color-brand-youtube)',
@@ -65,55 +50,46 @@ export const BRAND_COLOR: Record<PlatformId, string> = {
   pinterest: 'var(--color-brand-pinterest)',
 }
 
-/** Short, punchy hero copy for the single-screen layout. */
 export const HERO_COPY: Record<Route, { h1: string; sub: string }> = {
-  all: { h1: 'Save anything.', sub: 'YouTube, TikTok, Instagram, Facebook, X and Pinterest. No login, no watermark.' },
-  youtube: { h1: 'Save from YouTube.', sub: 'Videos and Shorts as 1080p MP4 or MP3. No login.' },
-  tiktok: { h1: 'Save from TikTok.', sub: 'Videos without the watermark. No login.' },
-  instagram: { h1: 'Save from Instagram.', sub: 'Reels and posts from public accounts. No login.' },
-  facebook: { h1: 'Save from Facebook.', sub: 'Public videos and Reels in HD. No login.' },
-  twitter: { h1: 'Save from X.', sub: 'Videos and GIFs from any public post. No login.' },
-  pinterest: { h1: 'Save from Pinterest.', sub: 'Download public video pins and high-resolution images. No login.' },
+  all: { h1: 'Check a public media link.', sub: 'Paste a public YouTube, TikTok, Instagram, Facebook, X, or Pinterest link.' },
+  youtube: { h1: 'Check a YouTube link.', sub: 'Paste a public link to check the formats available from the configured provider.' },
+  tiktok: { h1: 'Check a TikTok link.', sub: 'Paste a public link to check the formats available from the configured provider.' },
+  instagram: { h1: 'Check an Instagram link.', sub: 'Paste a public link to check the formats available from the configured provider.' },
+  facebook: { h1: 'Check a Facebook link.', sub: 'Paste a public link to check the formats available from the configured provider.' },
+  twitter: { h1: 'Check an X link.', sub: 'Paste a public link to check the formats available from the configured provider.' },
+  pinterest: { h1: 'Check a Pinterest link.', sub: 'Paste a public link to check the formats available from the configured provider.' },
 }
 
 export const PAGE_COPY: Record<Route, { h1: string; description: string }> = {
   all: {
-    h1: 'Download any video. No login, no limits.',
-    description:
-      'Paste a link from YouTube, TikTok, Instagram, Facebook or X and save it as MP4 or MP3 in seconds. Free, and nothing to sign up for.',
+    h1: 'Check a public media link',
+    description: 'Submit a public link from a supported platform to check whether the configured provider can return media details and a downloadable file.',
   },
   youtube: {
-    h1: 'YouTube Video Downloader',
-    description:
-      'Save YouTube videos and Shorts as 1080p MP4, or pull the audio as MP3. Paste the link — no account, no extension.',
+    h1: 'YouTube media link checker',
+    description: 'Check whether the configured provider can return media details and a downloadable file for a public YouTube link.',
   },
   tiktok: {
-    h1: 'TikTok Downloader — No Watermark',
-    description:
-      'Download TikTok videos without the watermark, plus every image from photo slideshows. Works with share links from the app.',
+    h1: 'TikTok media link checker',
+    description: 'Check whether the configured provider can return media details and a downloadable file for a public TikTok link.',
   },
   instagram: {
-    h1: 'Instagram Reels, Posts & Carousel Downloader',
-    description:
-      'Save Reels in HD and download every photo from a carousel post individually. Public accounts only — nothing to log into.',
+    h1: 'Instagram media link checker',
+    description: 'Check whether the configured provider can return media details and a downloadable file for a public Instagram link.',
   },
   facebook: {
-    h1: 'Facebook Video Downloader',
-    description:
-      'Download public Facebook videos and Reels in HD or SD. Paste a facebook.com or fb.watch link and choose your quality.',
+    h1: 'Facebook media link checker',
+    description: 'Check whether the configured provider can return media details and a downloadable file for a public Facebook link.',
   },
   twitter: {
-    h1: 'X (Twitter) Video Downloader',
-    description:
-      'Save videos and GIFs from posts on X as MP4. Paste the post link from x.com or twitter.com and download in one click.',
+    h1: 'X media link checker',
+    description: 'Check whether the configured provider can return media details and a downloadable file for a public X or Twitter link.',
   },
   pinterest: {
-    h1: 'Pinterest Video & Image Downloader',
-    description:
-      'Download public Pinterest video pins as MP4 or save high-resolution pin images. Paste a pinterest.com or pin.it link with ClipDrop.',
+    h1: 'Pinterest media link checker',
+    description: 'Check whether the configured provider can return media details and a downloadable file for a public Pinterest link.',
   },
 }
-
 /* ---------- Brand marks use currentColor so detection and hover share the platform accent. ---------- */
 
 export function PlatformIcon({ id, className = 'size-4' }: { id: PlatformId; className?: string }) {

@@ -3,7 +3,7 @@ import Downloader from '@/components/clipdrop/Downloader'
 
 export const metadata: Metadata = {
   title: 'X (Twitter) Video Downloader | ClipDrop',
-  description: 'Preview videos and GIFs from public X and Twitter posts with ClipDrop. Paste a post link to see available formats.',
+  description: 'Check whether the configured provider can return media details and a downloadable file for a public X or Twitter link.',
 }
 
 export default function TwitterPage() {

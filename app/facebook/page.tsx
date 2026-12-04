@@ -3,7 +3,7 @@ import Downloader from '@/components/clipdrop/Downloader'
 
 export const metadata: Metadata = {
   title: 'Facebook Video Downloader | ClipDrop',
-  description: 'Preview public Facebook videos and Reels with ClipDrop. Paste a Facebook or fb.watch link to see available formats.',
+  description: 'Check whether the configured provider can return media details and a downloadable file for a public Facebook link.',
 }
 
 export default function FacebookPage() {

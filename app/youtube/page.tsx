@@ -3,7 +3,7 @@ import Downloader from '@/components/clipdrop/Downloader'
 
 export const metadata: Metadata = {
   title: 'YouTube Video Downloader | ClipDrop',
-  description: 'Save public YouTube videos and Shorts as MP4 or MP3. Paste a link and preview available formats with ClipDrop.',
+  description: 'Check whether the configured provider can return media details and a downloadable file for a public YouTube link.',
 }
 
 export default function YouTubePage() {

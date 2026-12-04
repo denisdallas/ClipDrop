@@ -3,7 +3,7 @@ import Downloader from '@/components/clipdrop/Downloader'
 
 export const metadata: Metadata = {
   title: 'Instagram Reels & Posts Downloader | ClipDrop',
-  description: 'Preview public Instagram Reels, posts, and carousel images with ClipDrop. Paste a link to see available formats.',
+  description: 'Check whether the configured provider can return media details and a downloadable file for a public Instagram link.',
 }
 
 export default function InstagramPage() {

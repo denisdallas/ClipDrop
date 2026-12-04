@@ -17,25 +17,22 @@ import {
   PLATFORMS,
   PLATFORM_IDS,
   PlatformIcon,
-  SAMPLE_LINKS,
   detectPlatform,
   type PlatformId,
   type Route,
 } from './platforms'
-import { fetchMedia, mockFor, validateUrl, type MediaError, type MediaResult } from './api'
+import { fetchMedia, validateUrl, type MediaError, type MediaResult } from './api'
 
-type Props = Partial<typeof args> & { adsterraPlacementKey?: string }
+type Props = { platform?: Route; adZones?: boolean; adsterraPlacementKey?: string }
 
 export default function Downloader(props: Props) {
-  const { platform, state, adZones, adsterraPlacementKey } = { ...args, ...props }
+  const { platform = 'all', adZones = true, adsterraPlacementKey } = props
   const { theme, toggleTheme } = useTheme()
 
-  // Remount when the previewed state or route changes so the screen reseeds cleanly.
   return (
     <Screen
-      key={`${platform}-${state}`}
-      route={platform as Route}
-      preview={state as Preview}
+      key={platform}
+      route={platform}
       adZones={adZones}
       adsterraPlacementKey={adsterraPlacementKey}
       theme={theme}
@@ -46,24 +43,22 @@ export default function Downloader(props: Props) {
 
 function Screen({
   route,
-  preview,
   adZones,
   adsterraPlacementKey,
   theme,
   onToggleTheme,
 }: {
   route: Route
-  preview: Preview
   adZones: boolean
   adsterraPlacementKey?: string
   theme: Theme
   onToggleTheme: () => void
 }) {
-  const seeded = seed(route, preview)
-  const [url, setUrl] = useState(seeded.url)
-  const [status, setStatus] = useState<Status>(seeded.status)
-  const [result, setResult] = useState<MediaResult | null>(seeded.result)
-  const [error, setError] = useState<MediaError | null>(seeded.error)
+  const [url, setUrl] = useState('')
+  const [status, setStatus] = useState<Status>('idle')
+  const [result, setResult] = useState<MediaResult | null>(null)
+  const [error, setError] = useState<MediaError | null>(null)
+  const [selectedPlatform, setSelectedPlatform] = useState<PlatformId | null>(null)
   const [pasteBlocked, setPasteBlocked] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const requestId = useRef(0)
@@ -72,9 +67,8 @@ function Screen({
 
   const copy = HERO_COPY[route]
   const detected = detectPlatform(url)
-  const preselected = route === 'all' ? null : route
+  const preselected = selectedPlatform ?? (route === 'all' ? null : route)
   const showingResult = status === 'done' && !!result
-  const sampleLink = SAMPLE_LINKS[route === 'all' ? 'youtube' : route].video
 
   async function run(target: string) {
     const v = validateUrl(target)
@@ -134,12 +128,6 @@ function Screen({
     }
   }
 
-  function toggleSample() {
-    if (showingResult || status === 'loading') return reset()
-    setUrl(sampleLink)
-    run(sampleLink)
-  }
-
   const ease = [0.23, 1, 0.32, 1] as const
   const rise = (i: number) =>
     reduce
@@ -188,7 +176,7 @@ function Screen({
           </motion.p>
 
           {/* Platform icons */}
-          <motion.ul {...rise(2)} aria-label="Fill a sample link" className="mt-8 flex items-center gap-1.5">
+          <motion.ul {...rise(2)} aria-label="Select a platform" className="mt-8 flex items-center gap-1.5">
             {PLATFORM_IDS.map((id) => (
               <PlatformDot
                 key={id}
@@ -196,12 +184,11 @@ function Screen({
                 lit={detected === id}
                 hinted={!detected && preselected === id}
                 onSelect={() => {
-                  if (detected === id) return reset()
-                  requestId.current++
-                  setUrl(SAMPLE_LINKS[id].video)
-                  setStatus('idle')
-                  setError(null)
-                  setResult(null)
+                  if (detected === id) {
+                    reset()
+                    return
+                  }
+                  setSelectedPlatform((current) => (current === id ? null : id))
                 }}
               />
             ))}
@@ -250,7 +237,7 @@ function Screen({
             </button>
           </motion.form>
 
-          {/* Error + sample toggle */}
+          {/* Download status */}
           <motion.div {...rise(4)} className="mt-3 flex min-h-5 w-full flex-col items-center gap-2">
             <AnimatePresence initial={false}>
               {status === 'error' && error && (
@@ -268,13 +255,6 @@ function Screen({
                 </motion.p>
               )}
             </AnimatePresence>
-            <button
-              type="button"
-              onClick={toggleSample}
-              className="text-[12px] text-muted/80 underline decoration-fg/15 underline-offset-4 transition-colors duration-150 hover:text-fg hover:decoration-fg/40"
-            >
-              {showingResult || status === 'loading' ? 'Hide result' : 'Preview sample result'}
-            </button>
           </motion.div>
 
           {/* Result drawer */}
@@ -331,7 +311,7 @@ function PlatformDot({
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
         aria-pressed={lit}
-        aria-label={lit ? `${name} selected — click to clear` : `Fill a sample ${name} link`}
+        aria-label={lit ? `${name} selected` : `Select ${name}`}
         className={`grid size-9 cursor-pointer place-items-center rounded-full outline-none
           transition-[color,transform,filter] duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)]
           active:scale-95 motion-reduce:transition-colors motion-reduce:hover:transform-none ${
@@ -374,33 +354,3 @@ function IconButton({ label, onClick, children }: { label: string; onClick: () =
 
 type Theme = 'dark' | 'light'
 type Status = 'idle' | 'loading' | 'done' | 'error'
-type Preview = 'idle' | 'detected' | 'loading' | 'result' | 'error'
-
-function seed(route: Route, preview: Preview) {
-  const base = { url: '', status: 'idle' as Status, result: null as MediaResult | null, error: null as MediaError | null }
-  const p: PlatformId = route === 'all' ? 'youtube' : route
-  const link = SAMPLE_LINKS[p].video
-  if (preview === 'detected') return { ...base, url: link }
-  if (preview === 'loading') return { ...base, url: link, status: 'loading' as Status }
-  if (preview === 'result') return { ...base, url: link, status: 'done' as Status, result: mockFor(p, link) }
-  if (preview === 'error') {
-    const bad = 'https://vimeo.com/824804225'
-    const v = validateUrl(bad)
-    return { ...base, url: bad, status: 'error' as Status, error: typeof v === 'string' ? null : v }
-  }
-  return base
-}
-
-export const args = {
-  platform: 'all',
-  state: 'idle',
-  theme: 'dark',
-  adZones: true,
-}
-
-export const argTypes = {
-  platform: { control: 'select', options: ['all', 'youtube', 'tiktok', 'instagram', 'facebook', 'twitter', 'pinterest'] },
-  state: { control: 'select', options: ['idle', 'detected', 'loading', 'result', 'error'] },
-  theme: { control: 'radio', options: ['dark', 'light'] },
-  adZones: { control: 'boolean' },
-}

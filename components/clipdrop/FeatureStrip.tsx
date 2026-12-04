@@ -25,20 +25,20 @@ export function FeatureStrip() {
 
 const FEATURES = [
   {
-    title: 'No Login Needed',
-    body: 'Paste any public link and save media instantly without creating an account.',
+    title: 'No ClipDrop account',
+    body: 'Submit a public link without creating a ClipDrop account. Third-party services may still process the request.',
     Icon: KeyRound,
     tone: 'emerald',
   },
   {
-    title: 'Original Quality',
-    body: 'Grab HD MP4 videos, crisp MP3 audio, or multi-photo carousels directly.',
+    title: 'Provider formats',
+    body: 'Available media details and file formats depend on the source platform and configured provider.',
     Icon: Gem,
     tone: 'cyan',
   },
   {
-    title: 'Fast & Private',
-    body: 'Zero tracking, no file storage, and instant direct-to-device downloads.',
+    title: 'Public links only',
+    body: 'ClipDrop does not process links marked private or requiring a login.',
     Icon: Zap,
     tone: 'emerald',
   },
