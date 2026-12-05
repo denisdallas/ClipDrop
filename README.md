@@ -1,6 +1,10 @@
 # ClipDrop
 
-ClipDrop is a Next.js app for checking whether a configured third-party provider can return media details and a downloadable file for a public link.
+**ClipDrop** helps you download videos from different social media platforms and websites.
+
+Paste a public link from supported platforms (YouTube, TikTok, Instagram, Facebook, X, Pinterest, and more) and ClipDrop checks whether a media file is available, then provides a clean download option.
+
+Built with Next.js and powered by a third-party media provider via RapidAPI.
 
 ## Requirements
 
